@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WikiRAG — Get cited, factual answers from Wikipedia using AI-powered semantic search and retrieval-augmented generation.">
+    <title>WikiRAG — AI-Powered Wikipedia Q&A</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+<body>
+    <!-- ═══ Header ═══ -->
+    <header class="app-header" id="app-header">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle chat history">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10"/>
+                        <path d="M2 12h20"/>
+                        <path d="M12 2c2.5 2.5 4 6 4 10s-1.5 7.5-4 10"/>
+                        <path d="M12 2c-2.5 2.5-4 6-4 10s1.5 7.5 4 10"/>
+                    </svg>
+                </div>
+                <h1 class="logo-text">Wiki<span class="logo-accent">RAG</span></h1>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="status-indicator" id="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Ready</span>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ═══ Main Layout ═══ -->
+    <main class="app-main" id="app-main">
+        <!-- Sidebar: Chat History -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Chat History</h2>
+                <button class="new-chat-btn" id="new-chat-btn" aria-label="New chat">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    New Chat
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="history-search" placeholder="Search history..." aria-label="Search chat history">
+            </div>
+            <div class="sidebar-chats" id="sidebar-chats">
+                <!-- Chat history items rendered by JS -->
+            </div>
+            <div class="sidebar-footer">
+                <button class="clear-history-btn" id="clear-history-btn" aria-label="Clear all history">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    Clear History
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Chat Area -->
+        <section class="chat-area" id="chat-area">
+            <!-- Welcome Screen (shown when no messages) -->
+            <div class="welcome-screen" id="welcome-screen">
+                <div class="welcome-icon">
+                    <svg width="72" height="72" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">
+                        <circle cx="50" cy="50" r="38" stroke-dasharray="4 3"/>
+                        <path d="M50 12 C30 12 12 30 12 50 S30 88 50 88" stroke-dasharray="2 4"/>
+                        <path d="M12 50 h76" stroke-dasharray="3 5"/>
+                        <path d="M50 12 c5 10 8 24 8 38 s-3 28-8 38" stroke-dasharray="2 4"/>
+                        <path d="M50 12 c-5 10-8 24-8 38 s3 28 8 38" stroke-dasharray="2 4"/>
+                        <circle cx="50" cy="50" r="3" fill="currentColor" stroke="none"/>
+                    </svg>
+                </div>
+                <h2 class="welcome-title">Discover the Knowledge</h2>
+                <div class="welcome-ornament">— · —</div>
+                <p class="welcome-subtitle">Ask anything. Receive cited, factual answers<br>drawn from the world's encyclopedia.</p>
+                <div class="welcome-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Every answer grounded in Wikipedia
+                </div>
+                <div class="welcome-examples">
+                    <button class="example-chip" data-query="What were the main causes of the French Revolution?">
+                        The French Revolution
+                    </button>
+                    <button class="example-chip" data-query="Tell me about the history of quantum computing">
+                        Quantum Computing
+                    </button>
+                    <button class="example-chip" data-query="Who was Marie Curie and what did she discover?">
+                        Marie Curie
+                    </button>
+                    <button class="example-chip" data-query="What is the theory of general relativity?">
+                        General Relativity
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="messages-container" id="messages-container">
+                <!-- Messages rendered by JS -->
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area" id="input-area">
+                <div class="input-wrapper">
+                    <div class="suggestions-dropdown" id="suggestions-dropdown">
+                        <!-- Autocomplete suggestions rendered by JS -->
+                    </div>
+                    <textarea
+                        id="query-input"
+                        placeholder="Ask a question about anything on Wikipedia..."
+                        rows="1"
+                        aria-label="Ask a question"
+                        maxlength="1000"
+                    ></textarea>
+                    <div class="input-actions">
+                        <label class="deep-search-label" title="Search through 10+ Wikipedia pages (slower but more comprehensive)">
+                            <input type="checkbox" id="deep-search-toggle">
+                            <span class="deep-search-indicator">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                Deep
+                            </span>
+                        </label>
+                        <span class="char-count" id="char-count">0/1000</span>
+                        <button class="send-btn" id="send-btn" aria-label="Send message" disabled>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                        <button class="stop-btn" id="stop-btn" aria-label="Stop generating" style="display:none" title="Stop generating">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <p class="input-disclaimer">
+                    Answers grounded in Wikipedia · Semantic search powered by Gemini ·
+                    <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> new line
+                </p>
+            </div>
+        </section>
+
+        <!-- ═══ Sources Panel ═══ -->
+        <aside class="sources-panel" id="sources-panel" aria-label="Wikipedia Sources">
+            <div class="sources-header">
+                <h2>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    Sources
+                </h2>
+                <div class="sources-header-actions">
+                    <button class="sources-collapse" id="sources-collapse" aria-label="Collapse sources" aria-expanded="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <button class="sources-close" id="sources-close" aria-label="Close sources panel">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="sources-list" id="sources-list">
+                <div class="sources-empty">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    <p>Sources will appear here when you ask a question.</p>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- ═══ Sources Toggle (tablet/mobile) ═══ -->
+    <button class="sources-toggle" id="sources-toggle" aria-label="Toggle sources panel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span class="badge" style="display:none">0</span>
+    </button>
+
+    <!-- ═══ Disambiguation Modal ═══ -->
+    <div class="modal-overlay" id="disambiguation-modal" role="dialog" aria-modal="true" aria-label="Disambiguation">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Did you mean?</h3>
+                <button class="modal-close" id="modal-close" aria-label="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <p class="modal-description" id="modal-description">Your query is ambiguous. Please select a specific topic:</p>
+            <div class="modal-options" id="modal-options">
+                <!-- Disambiguation options rendered by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Scripts ═══ -->
+    <script src="js/api.js?v=2"></script>
+    <script src="js/theme.js?v=2"></script>
+    <script src="js/toast.js?v=2"></script>
+    <script src="js/error-handler.js?v=2"></script>
+    <script src="js/history.js?v=2"></script>
+    <script src="js/stream.js?v=2"></script>
+    <script src="js/sources.js?v=2"></script>
+    <script src="js/chat.js?v=2"></script>
+    <script src="js/app.js?v=2"></script>
+</body>
+</html>
